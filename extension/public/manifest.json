@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "GeoLens AnswerLens",
+  "version": "1.0.0",
+  "description": "把 AI 回答里到底提了谁做成可核验的证据，而不是一个主观分数。",
+  "permissions": ["storage", "activeTab", "contextMenus"],
+  "host_permissions": ["http://127.0.0.1:18098/*", "https://*/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://chatgpt.com/*", "https://www.perplexity.ai/*", "https://gemini.google.com/*", "https://claude.ai/*", "https://www.bing.com/chat/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "options_page": "options.html",
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "browser_specific_settings": {
+    "gecko": { "id": "geolens-answerlens@example.com", "strict_min_version": "109.0" }
+  }
+}

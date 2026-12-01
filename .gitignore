@@ -1,0 +1,14 @@
+node_modules/
+.npm-cache/
+dist/
+data/
+**/data/
+build/
+*.db
+*.db-journal
+.env
+.DS_Store
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
