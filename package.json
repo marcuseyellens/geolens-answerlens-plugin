@@ -1,8 +1,8 @@
 {
   "name": "geolens-answerlens-plugin",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "GeoLens AnswerLens Plugin — MV3 extension + independent backend (EXD-01~14 / EXM-01~12)",
+  "description": "AnswerLens Extension v2 — MV3 插件版独立产品线（EXB-01~22 / XU-1~10 / MSG-01~18），本地 BYOK + 人批准门禁",
   "workspaces": ["server", "extension"],
   "scripts": {
     "install:all": "npm install",
@@ -10,8 +10,10 @@
     "dev:extension": "npm run dev -w extension",
     "build:server": "npm run build -w server",
     "build:extension": "npm run build -w extension",
-    "test": "npm run test -w server && npm run ci",
+    "test": "npm run test -w server && npm run test:extension && npm run ci && npm run ci:extension",
+    "test:extension": "tsx extension/tests/tc-x.test.ts",
     "ci": "node scripts/ci-check.mjs",
+    "ci:extension": "node scripts/ci-extension-check.mjs",
     "lint": "npm run lint -w server"
   },
   "license": "UNLICENSED"

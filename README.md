@@ -1,37 +1,43 @@
-# GeoLens AnswerLens Plugin — 工程交付说明
+# AnswerLens Extension v2 — 工程交付说明
 
-本仓库实现 AnswerLens / AEO 平台第七批（初级客户极简界面 EXM-01～12）与第六批（七款新品能力 EXD-01～14），以 **Manifest V3 浏览器扩展 + 独立后端 API** 的前后端分离架构落地。
+本仓库当前版本 **v2.0**：`extension/` 是按《CodeBuddy_Engineering_Spec_Extension_20261129_v1.0》实现的 **AnswerLens Extension 浏览器插件版独立产品线**（EXB-01～22 / XU-1～10 / MSG-01～18）；`server/` 为按用户要求保留的 Web 平台既有后端与测试，插件不调用它（零 Web 后端依赖）。
 
-- 后端：`server/`（Node.js + TypeScript + SQLite，零外部依赖即可运行）
-- 插件：`extension/`（React 18 + TypeScript + Vite + Tailwind）
-- CI：`scripts/ci-check.mjs`（禁综合分、禁黑话、禁因果、路由检查、flag 隔离）
-- 测试：`server/tests/`（TC-D-01～20 / TC-M-01～22 契约测试）
+## v2 独立产品线（当前主线）
 
-## 口径纪律（不可覆盖）
+- 插件：`extension/`（React 18 + TS + Vite + Tailwind；MV3 五组件：popup / sidepanel / content / background / options）
+- 领域层：`extension/src/domain/`（枚举 XU-1～10、MSG-01～18、状态机、BYOK WebCrypto、prompt-injection 拦截）
+- 数据：本地 `chrome.storage.local` 存配置与 BYOK 密文，IndexedDB 存 AnswerSnapshot / ApprovalRecord 等；Background 为唯一写入者
+- CI：`scripts/ci-extension-check.mjs`（§7 插件版独立 12 项红线；不复用 Web 检查器）
+- 测试：`extension/tests/tc-x.test.ts`（TC-X-01～27 等插件版契约）
 
-1. 不出综合可见度分，不做「优化→提升引用」因果叙事。
-2. ghost citation 单列、不计入 n_valid。
-3. 引用溯源到原始答案（answer_ref），无来源数字阻断不出报告。
-4. 三态 mention/recommendation/link 分列，份额对比不是分数。
-5. 内容/技术变更先提议人批准，不自动发布。
-6. 客户面 Agent 四步构建，逐条批准才上线，never made up。
-7. Agent 权限逐次批准，永不发送/删除，账户隐藏，承诺账本只读。
-8. 调用成功率与任务完成率分母分离，人工确认纳入观测，execution ID 串联，禁 mock。
-9. 不建已删 6 条路由（`/prompts` 等），意图问题集走 `/facts` 内嵌视图。
-10. methodology_version 保持 1.3，不改套餐、不新增 MCP/Webhook、不回填历史。
-11. 外部竞品数据均为 `[观察]/[自述数据]`，只作设计动机。
+### v2 红线（CI 断言，不靠人工）
 
-## feature flag（七者正交）
+1. 三态 mention/recommendation/link 独立字段，禁任何综合分。
+2. `unknown ≠ red`，显示「暂时看不准」，不计入分母。
+3. 禁因果与效果承诺；复测固定「两次观察，不代表因果」。
+4. 内容流水线止于导出草案；无自动发布端点；不渲染模型 HTML。
+5. `send / delete` 恒 forbidden，任何批准不放行。
+6. 广告批准只到 `paused_live`，客户手动启用，无自动投放端点。
+7. 财务不自动过账，只导出 journal；财务与 AEO 分严格分离。
+8. 写操作草案→人批准→受控生效；非人批准 403；`pending→published` 无直接边（409）；prompt-injection 转人工。
+9. 隐私最小化 + BYOK WebCrypto AES-GCM 本地加密；不抓浏览历史；点「捕获」才留存。
+10. 三层披露 LY-0/1/2：默认零术语，黑话只在 LY-2，能力不删只折叠。
 
-`aeo_delta_20261116`、`aeo_competitor_20261116`、`aeo_social_signals_20261117`、`aeo_customer_facing_20261120`、`aeo_seven_products_20261123`、`aeo_minimal_ui_20261126` 独立开关，关闭时逐层回退。
+feature flag：`aeo_extension_20261129`（与 Web 平台八个 flag 天然正交）；`methodology_version` 保持 1.3。
+
+## Web 平台既有后端（保留，插件不依赖）
+
+`server/`：Node.js + TypeScript + 零原生依赖数据层，16 张表；`server/tests/`（TC-D-01～20 / TC-M-01～22）；`scripts/ci-check.mjs`。
 
 ## 快速启动
 
 ```bash
-npm install && npm run install:all
-npm run dev:server     # http://127.0.0.1:18098
-npm run dev:extension  # 插件 dev server
-npm test               # 全量契约测试 + CI 静态检查
+npm install
+npm run dev:extension  # 插件 dev server（预览 http://localhost:5174/preview.html）
+npm run build:extension
+npm test               # server 43 + extension 24 契约测试 + 两套 CI 静态检查
 ```
 
-详见 `docs/ARCHITECTURE.md` 与 `docs/SELF_CHECK_REPORT.md`。
+加载插件：`npm run build:extension` 后在 Chrome/Edge 开发者模式加载 `extension/dist/`。
+
+详见 `docs/ARCHITECTURE.md`。

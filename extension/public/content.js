@@ -1,28 +1,23 @@
-// 内容脚本（纯 JS，本地扫描，不上传页面内容）
+// Content Script（EXB-05/06）：被动只读，仅在收到 background 的 ANNOTATE_DOM 时渲染插件自身组件；无页面加载即注入路径
 (function () {
-  var BRAND_KEY = 'geolens-brand';
-  var COMPETITORS_KEY = 'geolens-competitors';
-  function escapeRegExp(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-  function scan() {
-    var brand = (localStorage.getItem(BRAND_KEY) || '').trim();
-    var competitors = (localStorage.getItem(COMPETITORS_KEY) || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-    if (!brand) return { brandCount: 0, competitorCount: 0 };
-    var text = document.body.innerText || '';
-    function count(name) { return (text.match(new RegExp(escapeRegExp(name), 'gi')) || []).length; }
-    return {
-      brandCount: count(brand),
-      competitorCount: competitors.reduce(function (n, c) { return n + count(c); }, 0),
-    };
+  var SCHEMA = 1, FLAG = 'aeo_extension_20261129';
+  var badge = null;
+
+  function ensureBadge() {
+    if (badge) return badge;
+    badge = document.createElement('div');
+    badge.id = 'alx-annotation-badge';
+    badge.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:2147483647;background:#1E293B;color:#fff;border-radius:10px;padding:8px 12px;font:12px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+    document.body.appendChild(badge);
+    return badge;
   }
-  function renderBadge(result) {
-    var badge = document.getElementById('geolens-badge');
-    if (!badge) {
-      badge = document.createElement('div');
-      badge.id = 'geolens-badge';
-      badge.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:2147483647;background:#1E293B;color:#fff;border-radius:10px;padding:10px 14px;font:12px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.25)';
-      document.body.appendChild(badge);
-    }
-    badge.innerHTML = '<span style="color:#22C55E">你 ' + result.brandCount + '</span> · <span style="color:#F59E0B">对手 ' + result.competitorCount + '</span>';
-  }
-  renderBadge(scan());
+
+  // 只渲染插件自己画的标签，绝不 innerHTML 注入模型返回的 HTML
+  chrome.runtime.onMessage.addListener(function (msg) {
+    if (!msg || msg.flagScope !== FLAG || msg.schemaVersion !== SCHEMA) return;
+    if (msg.type !== 'ANNOTATE_DOM') return;
+    var p = msg.payload || {};
+    var el = ensureBadge();
+    el.textContent = '三盏灯：' + (p.traffic || '暂未标注') + ' · ' + (p.note || '三盏灯各看各的，不是一个总分');
+  });
 })();
