@@ -9,12 +9,10 @@ export default defineConfig({
       input: {
         popup: resolve(__dirname, 'popup.html'),
         options: resolve(__dirname, 'options.html'),
-        sidepanel: resolve(__dirname, 'sidepanel.html'),
         preview: resolve(__dirname, 'preview.html'),
-        background: resolve(__dirname, 'src/background.ts'),
       },
       output: {
-        entryFileNames: (chunk) => chunk.name === 'background' ? 'background.js' : '[name].js',
+        entryFileNames: '[name].js',
         chunkFileNames: 'chunks/[name]-[hash].js',
         assetFileNames: '[name][extname]',
       },
